@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NexaBank — CIBIL Score</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--glass:rgba(255,255,255,0.06);--glass-border:rgba(255,255,255,0.12);--accent:#00f5c4;--accent2:#7b61ff;--text:#f0f4ff;--muted:rgba(240,244,255,0.5);--danger:#ff5f87;--warn:#ffb547;}
+  body{min-height:100vh;font-family:'DM Sans',sans-serif;background:#080b1a;color:var(--text);}
+  .bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 70% 50% at 10% 20%,#1a053380,transparent),radial-gradient(ellipse 50% 70% at 90% 80%,#00203f80,transparent),#080b1a;}
+  .blob{position:fixed;border-radius:50%;filter:blur(100px);opacity:.3;animation:floatBlob 15s ease-in-out infinite alternate;}
+  .blob1{width:500px;height:500px;background:#7b61ff22;top:-150px;left:-150px;}
+  .blob2{width:350px;height:350px;background:#00f5c422;bottom:-100px;right:50px;animation-delay:5s;}
+  @keyframes floatBlob{from{transform:translate(0,0)}to{transform:translate(30px,25px)}}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;z-index:100;background:rgba(8,11,26,.8);border-right:1px solid var(--glass-border);backdrop-filter:blur(20px);padding:28px 0;display:flex;flex-direction:column;}
+  .sidebar-logo{padding:0 24px 28px;border-bottom:1px solid var(--glass-border);}
+  .sidebar-logo span{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;background:linear-gradient(135deg,#fff 30%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .sidebar-logo p{color:var(--muted);font-size:.72rem;margin-top:2px;}
+  nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px;}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:var(--muted);font-size:.88rem;font-weight:500;text-decoration:none;transition:all .25s;}
+  .nav-item:hover,.nav-item.active{background:var(--glass);color:var(--text);}
+  .nav-item.active{border-left:3px solid var(--accent2);background:rgba(123,97,255,.1);}
+  .nav-item .icon{font-size:18px;min-width:22px;text-align:center;}
+  .sidebar-footer{padding:16px;border-top:1px solid var(--glass-border);}
+  .user-chip{display:flex;align-items:center;gap:10px;padding:10px;background:var(--glass);border-radius:12px;}
+  .avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .name{font-size:.85rem;font-weight:600;}.email{font-size:.72rem;color:var(--muted);}
+  .logout-btn{display:block;width:100%;margin-top:10px;padding:9px;background:rgba(255,95,135,.1);border:1px solid rgba(255,95,135,.2);border-radius:10px;color:var(--danger);font-size:.82rem;font-weight:600;cursor:pointer;text-align:center;transition:all .3s;}
+  .logout-btn:hover{background:rgba(255,95,135,.2);}
+  .main{margin-left:240px;min-height:100vh;padding:32px;position:relative;z-index:1;}
+  .topbar{margin-bottom:28px;}
+  .topbar h2{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;}
+  .topbar p{color:var(--muted);font-size:.88rem;margin-top:4px;}
+  .grid2{display:grid;grid-template-columns:1fr 1.3fr;gap:24px;align-items:start;}
+  .card{background:rgba(255,255,255,.05);border:1px solid var(--glass-border);border-radius:22px;padding:28px;backdrop-filter:blur(12px);}
+  .card-title{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+  /* Score gauge */
+  .score-container{text-align:center;padding:10px 0 20px;}
+  .gauge-wrap{position:relative;display:inline-block;margin-bottom:20px;}
+  canvas#gauge{display:block;}
+  .score-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:20px;}
+  .score-num{font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:800;}
+  .score-max{font-size:.85rem;color:var(--muted);margin-top:-6px;}
+  .score-rating{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-top:4px;}
+  .score-tip{color:var(--muted);font-size:.85rem;margin:0 auto;max-width:260px;line-height:1.5;}
+  /* Score bar ranges */
+  .score-ranges{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+  .range-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;}
+  .range-color{width:12px;height:12px;border-radius:50%;}
+  .range-label{font-size:.8rem;flex:1;}
+  .range-val{font-size:.75rem;color:var(--muted);}
+  /* Factors */
+  .factor-item{padding:14px;background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;margin-bottom:10px;}
+  .factor-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .factor-name{font-size:.88rem;font-weight:600;}
+  .factor-impact{font-size:.72rem;color:var(--muted);}
+  .factor-status{font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:6px;}
+  .factor-status.Good{background:rgba(0,245,196,.12);color:var(--accent);}
+  .factor-status.Average{background:rgba(255,181,71,.12);color:var(--warn);}
+  .factor-status.needs{background:rgba(255,95,135,.12);color:var(--danger);}
+  .factor-bar{height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+  .factor-fill{height:100%;border-radius:3px;transition:width 1s ease;}
+  /* Tips */
+  .tip-item{display:flex;gap:12px;padding:12px;background:var(--glass);border-radius:12px;margin-bottom:8px;}
+  .tip-icon{font-size:20px;flex-shrink:0;}
+  .tip-text{font-size:.82rem;color:var(--muted);line-height:1.5;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes countUp{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<aside class="sidebar">
+  <div class="sidebar-logo"><span>🏦 NexaBank</span><p>Secure Digital Banking</p></div>
+  <nav>
+    <a class="nav-item" href="/dashboard"><span class="icon">🏠</span>Dashboard</a>
+    <a class="nav-item" href="/transfer"><span class="icon">💸</span>Transfer Money</a>
+    <a class="nav-item" href="/transactions"><span class="icon">📊</span>Transactions</a>
+    <a class="nav-item" href="/loan"><span class="icon">🏷️</span>Loans</a>
+    <a class="nav-item active" href="/cibil"><span class="icon">📈</span>CIBIL Score</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip"><div class="avatar">👤</div><div><div class="name" id="sidebar-name">Loading...</div><div class="email" id="sidebar-acc">—</div></div></div>
+    <div class="logout-btn" onclick="logout()">🚪 Logout</div>
+  </div>
+</aside>
+<main class="main">
+  <div class="topbar"><h2>📈 CIBIL Score Report</h2><p>Your credit health overview</p></div>
+  <div class="grid2">
+    <!-- Score Card -->
+    <div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">🎯 Your Credit Score</div>
+        <div class="score-container">
+          <div class="gauge-wrap">
+            <canvas id="gauge" width="260" height="160"></canvas>
+            <div class="score-overlay">
+              <div class="score-num" id="score-num" style="color:#fff">—</div>
+              <div class="score-max">/900</div>
+              <div class="score-rating" id="score-rating">—</div>
+            </div>
+          </div>
+          <p class="score-tip" id="score-tip">Loading your credit report...</p>
+        </div>
+        <div class="score-ranges">
+          <div class="range-item"><div class="range-color" style="background:#ff5f87"></div><div class="range-label">Poor</div><div class="range-val">300–549</div></div>
+          <div class="range-item"><div class="range-color" style="background:#ffb547"></div><div class="range-label">Fair</div><div class="range-val">550–649</div></div>
+          <div class="range-item"><div class="range-color" style="background:#7b61ff"></div><div class="range-label">Good</div><div class="range-val">650–749</div></div>
+          <div class="range-item"><div class="range-color" style="background:#00d4aa"></div><div class="range-label">Very Good</div><div class="range-val">750–799</div></div>
+          <div class="range-item"><div class="range-color" style="background:#00f5c4"></div><div class="range-label">Excellent</div><div class="range-val">800–900</div></div>
+        </div>
+      </div>
+      <!-- Tips -->
+      <div class="card">
+        <div class="card-title">💡 Improve Your Score</div>
+        <div class="tip-item"><div class="tip-icon">💳</div><div class="tip-text">Keep credit utilization below 30% of your credit limit</div></div>
+        <div class="tip-item"><div class="tip-icon">📅</div><div class="tip-text">Never miss EMI or credit card payment due dates</div></div>
+        <div class="tip-item"><div class="tip-icon">🔍</div><div class="tip-text">Avoid multiple loan applications in a short period</div></div>
+        <div class="tip-item"><div class="tip-icon">⏳</div><div class="tip-text">Maintain older credit accounts to build credit history</div></div>
+      </div>
+    </div>
+    <!-- Factors -->
+    <div class="card">
+      <div class="card-title">📊 Score Factors</div>
+      <div id="factors-list"><p style="color:var(--muted);font-size:.85rem;">Loading factors...</p></div>
+    </div>
+  </div>
+</main>
+<script>
+function drawGauge(score) {
+  const canvas = document.getElementById('gauge');
+  const ctx = canvas.getContext('2d');
+  const cx = 130, cy = 140, r = 110;
+  const startAngle = Math.PI, endAngle = 2*Math.PI;
+  const pct = (score-300)/(900-300);
+  const scoreAngle = startAngle + pct*(endAngle-startAngle);
+
+  ctx.clearRect(0,0,260,160);
+
+  // Background arc
+  ctx.beginPath();ctx.arc(cx,cy,r,startAngle,endAngle);
+  ctx.lineWidth=18;ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.stroke();
+
+  // Colored arc
+  const grad = ctx.createLinearGradient(20,0,240,0);
+  grad.addColorStop(0,'#ff5f87');
+  grad.addColorStop(0.35,'#ffb547');
+  grad.addColorStop(0.65,'#7b61ff');
+  grad.addColorStop(1,'#00f5c4');
+  ctx.beginPath();ctx.arc(cx,cy,r,startAngle,scoreAngle);
+  ctx.lineWidth=18;ctx.strokeStyle=grad;ctx.lineCap='round';ctx.stroke();
+
+  // Needle dot
+  const nx = cx + (r)*Math.cos(scoreAngle);
+  const ny = cy + (r)*Math.sin(scoreAngle);
+  ctx.beginPath();ctx.arc(nx,ny,10,0,2*Math.PI);
+  ctx.fillStyle='white';ctx.fill();
+  ctx.beginPath();ctx.arc(nx,ny,6,0,2*Math.PI);
+  ctx.fillStyle='#7b61ff';ctx.fill();
+}
+
+function getColor(score){
+  if(score>=800)return'#00f5c4';
+  if(score>=750)return'#00d4aa';
+  if(score>=700)return'#7b61ff';
+  if(score>=650)return'#ffb547';
+  return'#ff5f87';
+}
+
+async function loadCibil(){
+  const res=await fetch('/api/me');
+  if(res.status===401){location.href='/';return;}
+  const {user}=await res.json();
+  document.getElementById('sidebar-name').textContent=user.name;
+  document.getElementById('sidebar-acc').textContent='Acc: '+user.account_no;
+
+  const r2=await fetch('/api/cibil');
+  const d=await r2.json();
+  const {score,rating,tip,factors}=d;
+
+  drawGauge(score);
+
+  // Animate score
+  const scoreEl=document.getElementById('score-num');
+  let cur=300;const step=Math.ceil((score-300)/60);
+  const anim=setInterval(()=>{
+    cur=Math.min(cur+step,score);
+    scoreEl.textContent=cur;
+    scoreEl.style.color=getColor(cur);
+    if(cur>=score)clearInterval(anim);
+  },20);
+
+  document.getElementById('score-rating').textContent=rating;
+  document.getElementById('score-rating').style.color=getColor(score);
+  document.getElementById('score-tip').textContent=tip;
+
+  // Factors
+  const factorColors={Good:'#00f5c4',Average:'#ffb547','Needs Improvement':'#ff5f87'};
+  const factorPct={Good:85,Average:55,'Needs Improvement':25};
+  const fl=document.getElementById('factors-list');
+  fl.innerHTML=factors.map(f=>`
+    <div class="factor-item">
+      <div class="factor-header">
+        <div>
+          <div class="factor-name">${f.factor}</div>
+          <div class="factor-impact">Impact: ${f.impact}</div>
+        </div>
+        <span class="factor-status ${f.status==='Needs Improvement'?'needs':f.status}">${f.status}</span>
+      </div>
+      <div class="factor-bar">
+        <div class="factor-fill" style="width:${factorPct[f.status]||50}%;background:${factorColors[f.status]||'#7b61ff'}"></div>
+      </div>
+    </div>`).join('');
+}
+
+async function logout(){await fetch('/api/logout',{method:'POST'});location.href='/';}
+loadCibil();
+</script>
+</body>
+</html>

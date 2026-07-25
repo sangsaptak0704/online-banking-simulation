@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NexaBank — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --glass:rgba(255,255,255,0.06);--glass-border:rgba(255,255,255,0.12);
+    --accent:#00f5c4;--accent2:#7b61ff;--text:#f0f4ff;--muted:rgba(240,244,255,0.5);
+    --danger:#ff5f87;--warn:#ffb547;--card-bg:rgba(255,255,255,0.05);
+  }
+  body{min-height:100vh;font-family:'DM Sans',sans-serif;background:#080b1a;color:var(--text);overflow-x:hidden;}
+  .bg{position:fixed;inset:0;z-index:0;
+    background:radial-gradient(ellipse 70% 50% at 10% 20%,#1a053380,transparent),
+               radial-gradient(ellipse 50% 70% at 90% 80%,#00203f80,transparent),#080b1a;}
+  .blob{position:fixed;border-radius:50%;filter:blur(100px);opacity:.3;animation:floatBlob 15s ease-in-out infinite alternate;}
+  .blob1{width:600px;height:600px;background:#7b61ff22;top:-200px;left:-200px;}
+  .blob2{width:400px;height:400px;background:#00f5c422;bottom:-100px;right:100px;animation-delay:5s;}
+  @keyframes floatBlob{from{transform:translate(0,0)}to{transform:translate(30px,25px)}}
+
+  /* Sidebar */
+  .sidebar{
+    position:fixed;left:0;top:0;bottom:0;width:240px;z-index:100;
+    background:rgba(8,11,26,0.8);border-right:1px solid var(--glass-border);
+    backdrop-filter:blur(20px);padding:28px 0;
+    display:flex;flex-direction:column;
+  }
+  .sidebar-logo{padding:0 24px 28px;border-bottom:1px solid var(--glass-border);}
+  .sidebar-logo span{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;
+    background:linear-gradient(135deg,#fff 30%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .sidebar-logo p{color:var(--muted);font-size:0.72rem;margin-top:2px;}
+  nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px;}
+  .nav-item{
+    display:flex;align-items:center;gap:12px;padding:11px 14px;
+    border-radius:12px;color:var(--muted);font-size:0.88rem;font-weight:500;
+    text-decoration:none;cursor:pointer;transition:all .25s;
+  }
+  .nav-item:hover,.nav-item.active{background:var(--glass);color:var(--text);}
+  .nav-item.active{border-left:3px solid var(--accent2);background:rgba(123,97,255,0.1);}
+  .nav-item .icon{font-size:18px;min-width:22px;text-align:center;}
+  .sidebar-footer{padding:16px 16px 0;border-top:1px solid var(--glass-border);}
+  .user-chip{
+    display:flex;align-items:center;gap:10px;padding:10px;
+    background:var(--glass);border-radius:12px;
+  }
+  .avatar{width:36px;height:36px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));
+    display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .user-chip .name{font-size:0.85rem;font-weight:600;}
+  .user-chip .email{font-size:0.72rem;color:var(--muted);}
+  .logout-btn{
+    display:block;width:100%;margin-top:10px;padding:9px;
+    background:rgba(255,95,135,0.1);border:1px solid rgba(255,95,135,0.2);
+    border-radius:10px;color:var(--danger);font-size:0.82rem;font-weight:600;
+    cursor:pointer;text-align:center;transition:all .3s;
+  }
+  .logout-btn:hover{background:rgba(255,95,135,0.2);}
+
+  /* Main */
+  .main{margin-left:240px;min-height:100vh;padding:32px;position:relative;z-index:1;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;}
+  .topbar h2{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;}
+  .topbar p{color:var(--muted);font-size:0.88rem;margin-top:2px;}
+  .date-badge{padding:8px 16px;background:var(--glass);border:1px solid var(--glass-border);
+    border-radius:10px;font-size:0.82rem;color:var(--muted);}
+
+  /* Balance card */
+  .balance-card{
+    background:linear-gradient(135deg,rgba(123,97,255,0.25),rgba(0,245,196,0.15));
+    border:1px solid rgba(123,97,255,0.3);border-radius:24px;padding:32px;
+    margin-bottom:24px;position:relative;overflow:hidden;
+    box-shadow:0 8px 40px rgba(123,97,255,0.2);
+  }
+  .balance-card::before{
+    content:'';position:absolute;top:-60px;right:-60px;
+    width:200px;height:200px;border-radius:50%;
+    background:rgba(123,97,255,0.15);filter:blur(40px);
+  }
+  .balance-label{font-size:0.82rem;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:1px;}
+  .balance-amount{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;margin:8px 0;
+    background:linear-gradient(135deg,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .balance-card .acc{font-size:0.85rem;color:rgba(255,255,255,0.6);}
+  .card-actions{display:flex;gap:12px;margin-top:20px;}
+  .card-btn{
+    padding:10px 20px;border-radius:10px;font-family:'Syne',sans-serif;
+    font-size:0.82rem;font-weight:700;cursor:pointer;transition:all .3s;
+    text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+  }
+  .card-btn.primary{background:white;color:#080b1a;}
+  .card-btn.secondary{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:white;}
+  .card-btn:hover{transform:translateY(-2px);}
+
+  /* Stats grid */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+  .stat-card{
+    background:var(--card-bg);border:1px solid var(--glass-border);
+    border-radius:18px;padding:20px;backdrop-filter:blur(12px);
+    transition:all .3s;
+  }
+  .stat-card:hover{background:var(--glass);transform:translateY(-3px);}
+  .stat-icon{font-size:24px;margin-bottom:10px;}
+  .stat-value{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;}
+  .stat-label{font-size:0.78rem;color:var(--muted);margin-top:4px;}
+  .stat-change{font-size:0.75rem;margin-top:6px;}
+  .pos{color:var(--accent);}
+  .neg{color:var(--danger);}
+
+  /* Grid */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .section-card{
+    background:var(--card-bg);border:1px solid var(--glass-border);
+    border-radius:20px;padding:24px;backdrop-filter:blur(12px);
+  }
+  .section-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:18px;
+    display:flex;align-items:center;gap:8px;}
+
+  /* Transaction item */
+  .txn-item{
+    display:flex;align-items:center;gap:14px;padding:12px 0;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+  }
+  .txn-item:last-child{border-bottom:none;}
+  .txn-icon{width:40px;height:40px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .txn-icon.credit{background:rgba(0,245,196,0.12);}
+  .txn-icon.debit{background:rgba(255,95,135,0.12);}
+  .txn-desc{flex:1;font-size:0.85rem;font-weight:500;}
+  .txn-date{font-size:0.72rem;color:var(--muted);margin-top:2px;}
+  .txn-amount{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;}
+  .txn-amount.credit{color:var(--accent);}
+  .txn-amount.debit{color:var(--danger);}
+
+  /* Quick actions */
+  .quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .quick-btn{
+    padding:14px 12px;background:var(--glass);border:1px solid var(--glass-border);
+    border-radius:14px;text-align:center;cursor:pointer;
+    text-decoration:none;color:var(--text);transition:all .3s;
+    font-size:0.82rem;font-weight:500;
+  }
+  .quick-btn:hover{background:rgba(123,97,255,0.15);border-color:rgba(123,97,255,0.4);transform:translateY(-2px);}
+  .quick-btn .qicon{font-size:24px;display:block;margin-bottom:6px;}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .fade-in{animation:fadeUp .5s ease both;}
+  .d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.4s}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span>🏦 NexaBank</span>
+    <p>Secure Digital Banking</p>
+  </div>
+  <nav>
+    <a class="nav-item active" href="/dashboard"><span class="icon">🏠</span>Dashboard</a>
+    <a class="nav-item" href="/transfer"><span class="icon">💸</span>Transfer Money</a>
+    <a class="nav-item" href="/transactions"><span class="icon">📊</span>Transactions</a>
+    <a class="nav-item" href="/loan"><span class="icon">🏷️</span>Loans</a>
+    <a class="nav-item" href="/cibil"><span class="icon">📈</span>CIBIL Score</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="avatar">👤</div>
+      <div>
+        <div class="name" id="sidebar-name">Loading...</div>
+        <div class="email" id="sidebar-acc">—</div>
+      </div>
+    </div>
+    <div class="logout-btn" onclick="logout()">🚪 Logout</div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main">
+  <div class="topbar fade-in">
+    <div>
+      <h2 id="greeting">Good Morning! 👋</h2>
+      <p id="sub-greeting">Here's your financial overview</p>
+    </div>
+    <div class="date-badge" id="current-date">—</div>
+  </div>
+
+  <!-- Balance Card -->
+  <div class="balance-card fade-in d1">
+    <div class="balance-label">💳 Available Balance</div>
+    <div class="balance-amount" id="balance">₹ —</div>
+    <div class="acc">Account No: <strong id="acc-no">—</strong> &nbsp;|&nbsp; IFSC: <strong id="ifsc">—</strong></div>
+    <div class="card-actions">
+      <a href="/transfer" class="card-btn primary">💸 Transfer</a>
+      <a href="/transactions" class="card-btn secondary">📊 History</a>
+      <a href="/loan" class="card-btn secondary">🏷️ Apply Loan</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats fade-in d2">
+    <div class="stat-card">
+      <div class="stat-icon">📥</div>
+      <div class="stat-value pos" id="total-credit">₹0</div>
+      <div class="stat-label">Total Credits</div>
+      <div class="stat-change pos">↑ This Month</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📤</div>
+      <div class="stat-value neg" id="total-debit">₹0</div>
+      <div class="stat-label">Total Debits</div>
+      <div class="stat-change neg">↓ Spent</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📈</div>
+      <div class="stat-value" id="cibil-score" style="color:var(--warn)">—</div>
+      <div class="stat-label">CIBIL Score</div>
+      <div class="stat-change" id="cibil-rating" style="color:var(--warn)">Loading...</div>
+    </div>
+  </div>
+
+  <div class="grid2 fade-in d3">
+    <!-- Recent Transactions -->
+    <div class="section-card">
+      <div class="section-title">🕒 Recent Transactions</div>
+      <div id="txn-list"><p style="color:var(--muted);font-size:.85rem;">Loading...</p></div>
+      <a href="/transactions" style="display:block;text-align:center;margin-top:14px;color:var(--accent2);font-size:.82rem;text-decoration:none;font-weight:600;">View All →</a>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section-card">
+      <div class="section-title">⚡ Quick Actions</div>
+      <div class="quick-grid">
+        <a href="/transfer" class="quick-btn"><span class="qicon">📱</span>Mobile Transfer</a>
+        <a href="/transfer" class="quick-btn"><span class="qicon">🏦</span>Bank Transfer</a>
+        <a href="/loan" class="quick-btn"><span class="qicon">🏠</span>Home Loan</a>
+        <a href="/cibil" class="quick-btn"><span class="qicon">📈</span>CIBIL Report</a>
+        <a href="/loan" class="quick-btn"><span class="qicon">🚗</span>Car Loan</a>
+        <a href="/loan" class="quick-btn"><span class="qicon">🎓</span>Education Loan</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+async function loadDashboard() {
+  try {
+    const res = await fetch('/api/me');
+    if (res.status === 401) { location.href='/'; return; }
+    const { user } = await res.json();
+
+    document.getElementById('sidebar-name').textContent = user.name;
+    document.getElementById('sidebar-acc').textContent = 'Acc: ' + user.account_no;
+    document.getElementById('balance').textContent = '₹ ' + user.balance.toLocaleString('en-IN', {minimumFractionDigits:2});
+    document.getElementById('acc-no').textContent = user.account_no;
+    document.getElementById('ifsc').textContent = user.ifsc;
+
+    const hour = new Date().getHours();
+    const greet = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
+    document.getElementById('greeting').textContent = `${greet}, ${user.name.split(' ')[0]}! 👋`;
+    document.getElementById('sub-greeting').textContent = "Here's your financial overview";
+
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+
+    // CIBIL
+    const score = user.cibil_score;
+    document.getElementById('cibil-score').textContent = score;
+    const rating = score>=800?'Excellent':score>=750?'Very Good':score>=700?'Good':score>=650?'Fair':'Poor';
+    document.getElementById('cibil-rating').textContent = rating;
+
+    // Stats
+    let totalCredit = 0, totalDebit = 0;
+    user.recent_transactions.forEach(t => {
+      if(t.type==='credit') totalCredit += t.amount;
+      else totalDebit += t.amount;
+    });
+    document.getElementById('total-credit').textContent = '₹' + totalCredit.toLocaleString('en-IN');
+    document.getElementById('total-debit').textContent = '₹' + totalDebit.toLocaleString('en-IN');
+
+    // Transactions
+    const txnList = document.getElementById('txn-list');
+    if (!user.recent_transactions.length) {
+      txnList.innerHTML = '<p style="color:var(--muted);font-size:.85rem;">No transactions yet</p>';
+    } else {
+      txnList.innerHTML = user.recent_transactions.map(t => `
+        <div class="txn-item">
+          <div class="txn-icon ${t.type}">${t.type==='credit'?'📥':'📤'}</div>
+          <div>
+            <div class="txn-desc">${t.desc}</div>
+            <div class="txn-date">${t.date}</div>
+          </div>
+          <div class="txn-amount ${t.type}">${t.type==='credit'?'+':'-'}₹${t.amount.toLocaleString('en-IN')}</div>
+        </div>`).join('');
+    }
+  } catch(e) { console.error(e); }
+}
+
+async function logout() {
+  await fetch('/api/logout', {method:'POST'});
+  location.href = '/';
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

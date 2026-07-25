@@ -1,0 +1,20 @@
+{
+  "users": [
+    {
+      "id": "USR001",
+      "name": "Rahul Sharma",
+      "email": "rahul@example.com",
+      "password": "password123",
+      "phone": "9876543210",
+      "account_no": "1234567890",
+      "ifsc": "BANK0001234",
+      "balance": 85000.00,
+      "cibil_score": 780,
+      "loans": [],
+      "transactions": [
+        {"id": "T001", "type": "credit", "amount": 50000, "desc": "Salary Credit", "date": "2025-03-01", "balance_after": 85000},
+        {"id": "T002", "type": "debit", "amount": 2000, "desc": "ATM Withdrawal", "date": "2025-03-05", "balance_after": 83000}
+      ]
+    }
+  ]
+}
