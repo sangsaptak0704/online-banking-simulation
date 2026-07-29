@@ -19,15 +19,23 @@
     --danger: #ff5f87;
     --success: #00f5c4;
   }
-
+html {
+  height: 100%;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
   body {
-    min-height: 100vh;
-    font-family: 'DM Sans', sans-serif;
-    background: #080b1a;
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden;
-    color: var(--text);
-  }
+  min-height: 100vh;
+  font-family: 'DM Sans', sans-serif;
+  background: #080b1a;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--text);
+  padding: 40px 0;
+}
 
   /* Animated background blobs */
   .bg {
@@ -55,10 +63,13 @@
   @keyframes twinkle { 0%,100%{opacity:0.2} 50%{opacity:1} }
 
   .container {
-    position: relative; z-index: 10;
-    width: 100%; max-width: 460px;
-    padding: 20px;
-  }
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 460px;
+  padding: 20px;
+  margin: auto;
+}
 
   .logo {
     text-align: center; margin-bottom: 32px;

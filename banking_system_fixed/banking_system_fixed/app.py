@@ -2,8 +2,10 @@ from flask import Flask, request, jsonify, session, send_from_directory
 import json, os, uuid
 from datetime import datetime
 from functools import wraps
+from flask_cors import CORS
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
+CORS(app, supports_credentials=True)
 app.secret_key = 'nexabank_super_secret_key_2025_!@#'
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['SESSION_COOKIE_HTTPONLY'] = True
